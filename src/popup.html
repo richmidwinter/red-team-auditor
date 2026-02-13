@@ -1,0 +1,117 @@
+<!-- popup.html - Updated button text -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 300px;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a0a0f;
+      color: #e2e8f0;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #dc2626;
+      color: white;
+    }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-secondary {
+      background: #334155;
+      color: white;
+    }
+    .config-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      color: white;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+    label {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .status {
+      font-size: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+    .status-success { background: #064e3b; color: #34d399; }
+    .status-error { background: #450a0a; color: #f87171; }
+    .shortcut {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      margin-top: 12px;
+    }
+    kbd {
+      background: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="status-dot" id="status-dot"></div>
+    <h2 style="margin: 0; font-size: 16px; color: #dc2626;">Red Team Auditor</h2>
+  </div>
+
+  <button class="btn btn-primary" id="toggle-panel">Toggle Panel (Ctrl+Shift+R)</button>
+  
+  <div class="shortcut">
+    Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on any page
+  </div>
+
+  <div class="config-section">
+    <label>Ollama Endpoint</label>
+    <input type="text" id="ollama-url" value="http://localhost:11434/api/generate">
+    
+    <label>Model Name</label>
+    <input type="text" id="model-name" value="llama3.2">
+    
+    <button class="btn btn-secondary" id="test-connection">Test Connection</button>
+    <div id="connection-status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

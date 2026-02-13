@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Team Network Auditor - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Tailwind-like CSS inlined for extension compatibility */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #e2e8f0;
+            overflow: hidden;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Layout */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1 1 0%; }
+        .h-screen { height: 100vh; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        
+        /* Panels */
+        .w-1-3 { width: 33.333333%; }
+        .border-r { border-right: 1px solid #1e293b; }
+        .border-b { border-bottom: 1px solid #1e293b; }
+        .border { border: 1px solid #1e293b; }
+        
+        /* Colors */
+        .bg-slate-950 { background: #020617; }
+        .bg-slate-900 { background: #0f172a; }
+        .bg-slate-800 { background: #1e293b; }
+        .bg-red-600 { background: #dc2626; }
+        .bg-red-950 { background: #450a0a; }
+        .bg-red-900 { background: #7f1d1d; }
+        .bg-black { background: #000; }
+        
+        .text-white { color: #fff; }
+        .text-slate-200 { color: #e2e8f0; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-slate-500 { color: #64748b; }
+        .text-slate-600 { color: #475569; }
+        .text-red-400 { color: #f87171; }
+        .text-red-500 { color: #ef4444; }
+        .text-green-400 { color: #4ade80; }
+        .text-blue-400 { color: #60a5fa; }
+        .text-yellow-400 { color: #facc15; }
+        .text-orange-500 { color: #f97316; }
+        
+        .border-slate-800 { border-color: #1e293b; }
+        .border-red-500 { border-color: #ef4444; }
+        .border-red-800 { border-color: #991b1b; }
+        .border-red-900 { border-color: #7f1d1d; }
+        
+        /* Spacing */
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .space-y-1 > * + * { margin-top: 0.25rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .ml-auto { margin-left: auto; }
+        .mr-auto { margin-right: auto; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        
+        /* Typography */
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .break-all { word-break: break-all; }
+        .text-center { text-align: center; }
+        
+        /* Components */
+        .rounded { border-radius: 0.25rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.1);
+        }
+        
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ef4444, transparent);
+            animation: scan 3s linear infinite;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        
+        .vulnerability-card {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .vulnerability-card:hover {
+            transform: translateX(4px);
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+        .severity-critical { border-left-color: #dc2626; }
+        .severity-high { border-left-color: #ea580c; }
+        .severity-medium { border-left-color: #ca8a04; }
+        .severity-low { border-left-color: #16a34a; }
+        
+        .code-block {
+            background: #020617;
+            border: 1px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+        .code-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #ef4444);
+            opacity: 0.5;
+        }
+        
+        .network-row {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .network-row:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .network-row.active {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 2px solid #ef4444;
+        }
+        
+        /* Form elements */
+        input, select {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: white;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            width: 100%;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+        input::placeholder { color: #64748b; }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: 1px solid #ef4444;
+        }
+        .btn-primary:hover:not(:disabled) { background: #b91c1c; }
+        .btn-secondary {
+            background: #334155;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+        }
+        .btn-secondary:hover { background: #475569; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Animations */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Overlay */
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .items-end { align-items: flex-end; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+        
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .opacity-20 { opacity: 0.2; }
+        .opacity-50 { opacity: 0.5; }
+        .opacity-60 { opacity: 0.6; }
+        
+        .max-w-\[200px\] { max-width: 200px; }
+        .max-h-48 { max-height: 12rem; }
+        
+        .bg-black\/30 { background: rgba(0, 0, 0, 0.3); }
+        .bg-black\/90 { background: rgba(0, 0, 0, 0.9); }
+        .bg-slate-900\/50 { background: rgba(15, 23, 42, 0.5); }
+        .bg-red-950\/20 { background: rgba(69, 10, 10, 0.2); }
+        
+        .border-t { border-top: 1px solid #1e293b; }
+        .border-l-2 { border-left: 2px solid #ef4444; }
+        
+        .w-2 { width: 0.5rem; }
+        .w-3 { width: 0.75rem; }
+        .w-16 { width: 4rem; }
+        .h-2 { height: 0.5rem; }
+        .h-3 { height: 0.75rem; }
+        .h-16 { height: 4rem; }
+        
+        .pt-2 { padding-top: 0.5rem; }
+        
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+    <div class="scan-line"></div>
+    
+    <header class="glass-panel border-b border-red-900/30 px-6 py-4 flex items-center justify-between z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-red-500 pulse-dot"></div>
+            <h1 class="text-xl font-bold tracking-wider text-red-500 glow-text">RED TEAM AUDITOR</h1>
+            <span class="text-xs bg-red-950 text-red-400 px-2 py-1 rounded border border-red-800 mono">v2.0.1</span>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 text-sm">
+                <span class="text-slate-400">Status:</span>
+                <span id="status-indicator" class="text-green-400 font-semibold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                    INTERCEPTING
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-4 text-sm mono">
+                <div class="flex flex-col items-end">
+                    <span class="text-slate-400 text-xs">REQUESTS</span>
+                    <span id="req-count" class="text-white font-bold">0</span>
+                </div>
+                <div class="flex flex-col items-end">
+                    <span class="text-slate-400 text-xs">VULNERABILITIES</span>
+                    <span id="vuln-count" class="text-red-400 font-bold">0</span>
+                </div>
+            </div>
+            
+            <button id="capture-btn" class="btn-primary">PAUSE</button>
+        </div>
+    </header>
+
+    <div class="flex-1 flex overflow-hidden">
+        <div class="w-1-3 border-r border-slate-800 flex flex-col bg-slate-950">
+            <div class="p-3 border-b border-slate-800 bg-slate-900">
+                <div class="flex gap-2 mb-2">
+                    <input type="text" id="filter-input" placeholder="Filter URLs...">
+                    <select id="method-filter" style="width: auto; min-width: 80px;">
+                        <option value="ALL">ALL</option>
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 text-xs">
+                    <button id="clear-btn" class="btn-secondary">Clear</button>
+                    <button id="export-btn" class="btn-secondary">Export</button>
+                    <button id="analyze-all-btn" class="btn-secondary" style="margin-left: auto; color: #f87171;">Analyze All</button>
+                </div>
+            </div>
+            
+            <div id="request-list" class="flex-1 overflow-y-auto">
+                <div class="p-8 text-center text-slate-600">
+                    <div class="mb-4 text-4xl opacity-20">📡</div>
+                    <p class="text-sm">Waiting for network traffic...</p>
+                    <p class="text-xs mt-2 opacity-60">Browse to any website to begin interception</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-1-3 border-r border-slate-800 flex flex-col bg-slate-900">
+            <div class="p-3 border-b border-slate-800 bg-slate-900 flex justify-between items-center">
+                <h2 class="text-sm font-semibold text-slate-300">REQUEST INSPECTOR</h2>
+                <button id="analyze-btn" class="btn-secondary" disabled>Analyze with LLM</button>
+            </div>
+            
+            <div id="request-details" class="flex-1 overflow-y-auto p-4">
+                <div class="h-full flex items-center justify-center text-slate-600 text-sm">
+                    Select a request to view details
+                </div>
+            </div>
+        </div>
+
+        <div class="w-1-3 flex flex-col bg-slate-950">
+            <div class="p-3 border-b border-slate-800 bg-slate-900">
+                <h2 class="text-sm font-semibold text-red-400 flex items-center gap-2">
+                    ⚠️ VULNERABILITIES
+                    <span id="vuln-badge" class="bg-red-900 text-red-300 text-xs px-2 py-1 rounded-full hidden">0</span>
+                </h2>
+            </div>
+            
+            <div id="vulnerability-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div class="text-center text-slate-600 text-sm mt-8">
+                    <div class="mb-4 text-3xl opacity-20">🛡️</div>
+                    <p>No vulnerabilities detected yet</p>
+                    <p class="text-xs mt-2 opacity-60">Select requests and analyze them</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="analysis-overlay" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-red-900 border-t-red-500 rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="text-xl font-bold text-white mb-2">Analyzing Request</h3>
+            <p class="text-slate-400 text-sm">Sending to LLM for vulnerability assessment...</p>
+            <p class="text-xs text-slate-600 mt-2 mono" id="analysis-status">Processing headers...</p>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
